@@ -1,0 +1,836 @@
+<title>Sabatina Acesso Já</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: guia de estudo por pessoa — abas no topo, cartões por commit, coluna única legível no celular */
+:root {
+  --fundo: #f6f4f0;
+  --superficie: #ffffff;
+  --tinta: #1a1b20;
+  --suave: #62636b;
+  --linha: #e4e0d8;
+  --laranja: #e96b3c;
+  --laranja-forte: #b94d24;
+  --codigo-bg: #f1ede6;
+  --verde: #1f7a52;
+  --font-ui: "Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fundo: #141519; --superficie: #1d1e24; --tinta: #f3f1ec; --suave: #a3a4ac;
+    --linha: #2d2e36; --laranja: #e96b3c; --laranja-forte: #f08a62; --codigo-bg: #24252c; --verde: #4cc48c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --fundo: #141519; --superficie: #1d1e24; --tinta: #f3f1ec; --suave: #a3a4ac;
+  --linha: #2d2e36; --laranja: #e96b3c; --laranja-forte: #f08a62; --codigo-bg: #24252c; --verde: #4cc48c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--fundo); color: var(--tinta); font-family: var(--font-ui);
+  font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+header.topo { padding-block: 32px 0; display: flex; flex-direction: column; gap: 10px; }
+.marca { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--laranja-forte); font-size: 15px; letter-spacing: .02em; }
+.marca svg { flex: none; }
+h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.05; letter-spacing: -0.035em; margin: 0; text-wrap: balance; }
+.lead { color: var(--suave); margin: 0; max-width: 62ch; font-size: 17px; }
+
+.metodo { background: var(--tinta); color: var(--fundo); border-radius: 20px; padding: 20px 22px; display: grid; gap: 12px; }
+.metodo h2 { margin: 0; font-size: 18px; }
+.metodo ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.metodo b { color: var(--laranja); }
+.metodo p { margin: 0; opacity: .85; font-size: 14.5px; }
+
+nav.abas { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--fundo); padding-block: 10px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+nav.abas::-webkit-scrollbar { display: none; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--fundo); }
+.aba { flex: none; font: inherit; font-weight: 600; font-size: 15px; border: 1.5px solid var(--linha); background: var(--superficie); color: var(--tinta); border-radius: 999px; padding: 8px 16px; cursor: pointer; white-space: nowrap; }
+.aba:hover { border-color: var(--tinta); }
+.aba[aria-selected="true"] { background: var(--tinta); color: var(--fundo); border-color: var(--tinta); }
+.aba:focus-visible, a:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+
+.pessoa-topo { display: flex; flex-direction: column; gap: 6px; }
+.pessoa-topo h2 { margin: 0; font-size: clamp(24px, 4.5vw, 32px); letter-spacing: -0.03em; line-height: 1.1; }
+.pessoa-topo .meta { color: var(--suave); font-size: 14.5px; margin: 0; }
+.pessoa-topo .foco { margin: 4px 0 0; font-size: 16px; max-width: 64ch; }
+
+.commits { display: flex; flex-direction: column; gap: 16px; }
+.commit { background: var(--superficie); border: 1px solid var(--linha); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.commit-cab { display: flex; flex-direction: column; gap: 6px; }
+.hash { font-family: var(--font-code); font-size: 12.5px; color: var(--suave); }
+.commit h3 { margin: 0; font-size: 19px; line-height: 1.25; letter-spacing: -0.015em; }
+.arquivos { display: flex; flex-wrap: wrap; gap: 6px; }
+.arquivos code { font-family: var(--font-code); font-size: 12.5px; background: var(--codigo-bg); border-radius: 6px; padding: 2px 7px; word-break: break-all; }
+.rotulo { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); margin: 0 0 4px; }
+.bloco p { margin: 0; }
+.bloco ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+pre { margin: 0; background: var(--codigo-bg); border-radius: 12px; padding: 12px 14px; overflow-x: auto; font-family: var(--font-code); font-size: 13px; line-height: 1.55; }
+.qa { border-left: 3px solid var(--laranja); padding-left: 14px; display: grid; gap: 10px; }
+.qa .p { font-weight: 600; margin: 0; }
+.qa .r { margin: 0; color: var(--tinta); }
+.qa .r::before { content: "Resposta: "; font-weight: 600; color: var(--verde); }
+.termos { display: flex; flex-wrap: wrap; gap: 6px; }
+.termos span { font-size: 13px; font-weight: 600; border: 1.5px solid var(--linha); border-radius: 999px; padding: 2px 10px; }
+.dica-final { border: 1.5px dashed var(--laranja); border-radius: 16px; padding: 16px 18px; }
+.dica-final p { margin: 0; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header class="topo">
+    <div class="marca">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      Acesso Já · Global Solution
+    </div>
+    <h1>Guia da sabatina, um por integrante</h1>
+    <p class="lead">Cada pessoa estuda só os próprios commits. Para cada commit há o arquivo, o trecho que o professor deve apontar, a pergunta mais provável e uma resposta para dizer com suas palavras.</p>
+  </header>
+
+  <section class="metodo" aria-labelledby="metodo-t">
+    <h2 id="metodo-t">Como responder em 2 minutos</h2>
+    <ol>
+      <li><b>Onde estou:</b> "Este arquivo é o … e serve para …" (1 frase).</li>
+      <li><b>O que o trecho faz:</b> leia o código em voz alta de cima para baixo, explicando cada linha importante.</li>
+      <li><b>Por que foi feito assim:</b> diga o motivo (evitar repetição, tratar erro, segurança, acessibilidade).</li>
+      <li><b>Onde é usado:</b> cite uma tela que usa aquilo ("isso aparece na página de Ocorrências").</li>
+    </ol>
+    <p>Se travar, comece pelo nome da função e pelo que ela recebe e devolve. Não decore as respostas: entenda a ideia e fale do seu jeito.</p>
+  </section>
+
+  <nav class="abas" role="tablist" aria-label="Integrantes" id="abas"></nav>
+  <main id="conteudo"></main>
+</div>
+
+<script>
+const pessoas = [
+{
+  id: "joao",
+  nome: "João Vitor Cruz de Lima",
+  github: "JoaoVitor-2209",
+  foco: "Você montou a base: configuração do projeto, tipos, contextos (login e tema), layout, rotas, deploy e duas correções finais (foto e tempo de espera da API).",
+  commits: [
+    {
+      hash: "20f0635", msg: "chore: configura projeto React + Vite + TypeScript + Tailwind",
+      arquivos: ["vite.config.ts", "package.json", "index.html", "tsconfig.*.json", ".env.example"],
+      oque: "Cria o projeto e configura o Vite. O ponto principal é o proxy: no desenvolvimento, tudo que começa com /api é repassado para a API Java no Render.",
+      codigo: `"/api": {
+  target: env.API_PROXY_TARGET || "https://acesso-ja-api.onrender.com",
+  changeOrigin: true,
+  rewrite: (caminho) => caminho.replace(/^\\/api/, "/api/v1"),
+  configure: (servidor) => {
+    servidor.on("proxyReq", (req) => {
+      req.removeHeader("origin");
+      req.removeHeader("referer");
+    });
+  },
+}`,
+      qa: [
+        ["Para que serve esse proxy?", "O navegador bloqueia chamadas para outro domínio se a API não liberar (CORS). Com o proxy, o front chama /api no próprio endereço e o Vite repassa para o Render trocando /api por /api/v1. Também removemos o header origin para a API não recusar."],
+        ["O que faz o script no index.html?", "Ele lê o tema salvo no localStorage (ou a preferência do sistema) e aplica data-theme antes do React carregar. Assim a tela não pisca branca quando o usuário usa modo escuro."],
+        ["O que o npm run build faz?", "Roda tsc -b, que verifica os tipos do TypeScript, e depois vite build, que gera a pasta dist para publicar."]
+      ],
+      termos: ["Vite", "proxy", "CORS", "variável de ambiente", "loadEnv"]
+    },
+    {
+      hash: "143ddbf", msg: "feat: cria tipos e interfaces do domínio",
+      arquivos: ["src/types/index.ts"],
+      oque: "Define o formato de todos os dados do sistema (aviso, usuário, categoria, sessão, formulários) seguindo o JSON da API Java.",
+      codigo: `export type StatusAviso = "NAO_RECEBIDA" | "RECEBIDA" | "RESOLVENDO" | "RESOLVIDA";
+
+export type EstadoRequisicao<T> =
+  | { tipo: "carregando" }
+  | { tipo: "erro"; mensagem: string }
+  | { tipo: "sucesso"; dados: T };
+
+export type CadastroForm = LoginForm & { nome: string; confirmarSenha: string };`,
+      qa: [
+        ["Qual a diferença entre interface e type?", "Os dois descrevem o formato de um dado. Usamos interface para objetos (Aviso, Usuario) e type para uniões, como StatusAviso, que só aceita 4 textos."],
+        ["O que é o EstadoRequisicao<T>?", "É uma união: a requisição está carregando, deu erro (com mensagem) ou deu sucesso (com os dados). O <T> é genérico, então serve para lista de avisos, categorias, etc. O TypeScript só deixa acessar 'dados' quando tipo é 'sucesso'."],
+        ["O que significa o & em CadastroForm?", "É interseção: o cadastro tem tudo do LoginForm (email e senha) mais nome e confirmarSenha. Reaproveita o tipo em vez de repetir."]
+      ],
+      termos: ["interface", "type", "union type", "genérico <T>", "interseção &"]
+    },
+    {
+      hash: "52bbf27", msg: "feat: cria contextos de tema claro/escuro e de autenticação",
+      arquivos: ["src/context/AuthContext.tsx", "src/context/TemaContext.tsx"],
+      oque: "Cria dois estados globais com Context API: quem está logado (AuthContext) e qual tema está ativo (TemaContext). Qualquer componente acessa sem passar props por várias camadas.",
+      codigo: `const [usuario, setUsuario] = useState<Usuario | null>(() => lerSessao()?.usuario ?? null);
+
+async function entrar(dados: LoginForm) {
+  const sessao = await authService.entrar(dados);
+  salvarSessao(sessao);
+  setUsuario(sessao.usuario);
+  return sessao.usuario;
+}
+
+export function useAuth() {
+  const contexto = useContext(AuthContext);
+  if (!contexto) throw new Error("useAuth precisa estar dentro de <AuthProvider>.");
+  return contexto;
+}`,
+      qa: [
+        ["Por que usar Context?", "Várias partes precisam saber se o usuário está logado (cabeçalho, rota protegida, botão de confirmar). Com Context o dado fica num lugar só e qualquer componente lê com useAuth()."],
+        ["Por que o useState recebe uma função?", "É a inicialização preguiçosa: lerSessao() roda só na primeira renderização. Ela lê o localStorage, então quem recarrega a página continua logado."],
+        ["Como funciona o tema?", "O TemaContext guarda 'light' ou 'dark'. Um useEffect, sempre que o tema muda, coloca data-theme no <html> e salva no localStorage. O CSS troca as cores pelo data-theme."]
+      ],
+      termos: ["createContext", "Provider", "useContext", "hook personalizado", "localStorage", "useEffect"]
+    },
+    {
+      hash: "98d01df", msg: "feat: cria layout com cabeçalho, menu do usuário e rota protegida",
+      arquivos: ["Layout.tsx", "Cabecalho.tsx", "MenuUsuario.tsx", "RotaProtegida.tsx", "Rodape.tsx", "Marca.tsx", "data/navegacao.ts"],
+      oque: "Monta a moldura de todas as páginas (barra de emergência, cabeçalho, conteúdo, rodapé) e o componente que bloqueia páginas para quem não está logado.",
+      codigo: `export function RotaProtegida({ children }: { children: ReactNode }) {
+  const { logado } = useAuth();
+  const local = useLocation();
+  if (!logado) {
+    return <Navigate to="/entrar" replace
+      state={{ voltarPara: local.pathname + local.search }} />;
+  }
+  return <>{children}</>;
+}`,
+      qa: [
+        ["Como funciona a rota protegida?", "Ela verifica se há usuário logado. Se não houver, redireciona para /entrar e guarda no state a página onde a pessoa estava. Depois do login, ela volta para lá. Se estiver logado, mostra a página (children)."],
+        ["O que é o <Outlet /> no Layout?", "É o lugar onde o React Router desenha a página da rota atual. Cabeçalho e rodapé ficam fixos e só o miolo troca."],
+        ["Como o menu mobile fecha?", "O estado 'aberto' controla o menu. Um useEffect fecha quando a rota muda e outro escuta a tecla Esc. O return do useEffect remove o listener (cleanup) para não acumular eventos."],
+        ["Como o MenuUsuario fecha ao clicar fora?", "Usa useRef para pegar a caixa do menu. No mousedown do documento, se o clique não estiver dentro dela (contains), fecha."]
+      ],
+      termos: ["Outlet", "Navigate", "useLocation", "NavLink isActive", "useRef", "cleanup do useEffect"]
+    },
+    {
+      hash: "588c418", msg: "feat: configura rotas, página 404 e deploy na Vercel",
+      arquivos: ["src/main.tsx", "src/pages/NaoEncontrada.tsx", "vercel.json"],
+      oque: "Define todas as rotas do app e configura a Vercel para servir o site e repassar /api para o Render.",
+      codigo: `const router = createBrowserRouter([{
+  path: "/", element: <Layout />,
+  children: [
+    { index: true, element: <Home /> },
+    { path: "avisos/:id", element: <AvisoDetalhe /> },
+    { path: "avisos/novo", element: <RotaProtegida><NovoAviso /></RotaProtegida> },
+    { path: "*", element: <NaoEncontrada /> },
+  ],
+}]);
+
+// vercel.json
+{ "source": "/((?!api(?:/|$)).*)", "destination": "/index.html" }`,
+      qa: [
+        ["O que é :id na rota?", "É um parâmetro dinâmico. /avisos/5 abre o detalhe do aviso 5, e a página lê o número com useParams."],
+        ["Para que serve path: \"*\"?", "Pega qualquer endereço que não existe e mostra a página 404."],
+        ["Por que o vercel.json manda tudo para index.html?", "O app é uma SPA: só existe um HTML e o React Router decide a tela. Sem essa regra, apertar F5 em /avisos/3 daria 404 na Vercel. A outra regra repassa /api para a API Java, igual ao proxy do Vite."],
+        ["Por que os Providers ficam em volta do RouterProvider?", "Para que todas as páginas tenham acesso ao tema e ao login."]
+      ],
+      termos: ["createBrowserRouter", "rota aninhada", "index route", "SPA", "rewrite"]
+    },
+    {
+      hash: "f43df35", msg: "fix: reduz a foto antes do envio e exige senha de 8 caracteres",
+      arquivos: ["src/utils/imagem.ts", "src/pages/NovoAviso.tsx", "src/pages/Cadastro.tsx"],
+      oque: "Fotos de celular são grandes e a API recusava. A função reduzirFoto diminui a imagem no navegador antes de enviar. No cadastro, a senha passou a exigir 8 caracteres.",
+      codigo: `const escala = Math.min(1, maiorLado / Math.max(imagem.width, imagem.height));
+canvas.width = Math.round(imagem.width * escala);
+canvas.height = Math.round(imagem.height * escala);
+ctx.drawImage(imagem, 0, 0, largura, altura);
+
+const blob = await new Promise((resolver) =>
+  canvas.toBlob(resolver, "image/jpeg", qualidade));
+if (!blob || blob.size >= arquivo.size) return arquivo;`,
+      qa: [
+        ["Como a foto é reduzida?", "Carrega a imagem, calcula uma escala para o maior lado ficar com no máximo 1600 px, desenha num canvas menor e exporta como JPEG com qualidade 0,82. Se o resultado ficar maior que o original, envia o original."],
+        ["Por que Math.min(1, ...)?", "Para nunca aumentar uma foto pequena. Se ela já é menor que 1600 px, a escala fica 1."],
+        ["Para que serve o revokeObjectURL no finally?", "createObjectURL cria um endereço temporário na memória. O finally libera esse endereço sempre, mesmo se der erro."]
+      ],
+      termos: ["canvas", "toBlob", "Promise", "async/await", "finally"]
+    },
+    {
+      hash: "c46c04a", msg: "fix: espera mais nas escritas e avisa quando a API demora",
+      arquivos: ["src/services/api.ts"],
+      oque: "A API no Render 'dorme' e demora a acordar. O tempo limite ficou maior para envios (150 s) e, se mesmo assim expirar, o usuário é avisado que o envio pode ter funcionado, para não duplicar o aviso.",
+      codigo: `const TEMPO_LEITURA_MS = 60000;
+const TEMPO_ESCRITA_MS = 150000;
+const escrita = (opcoes.method ?? "GET").toUpperCase() !== "GET";
+const tempo = setTimeout(() => controller.abort(),
+  escrita ? TEMPO_ESCRITA_MS : TEMPO_LEITURA_MS);
+...
+if (escrita) {
+  throw new Error("A API não confirmou a tempo, mas a operação pode ter sido registrada. Confira em Ocorrências antes de enviar de novo.");
+}`,
+      qa: [
+        ["O que o AbortController faz aqui?", "Ele cancela o fetch. O setTimeout chama abort() quando passa o tempo limite, e o fetch para de esperar."],
+        ["Por que a escrita tem mensagem diferente?", "Num POST, a API pode ter salvo o aviso mesmo sem responder a tempo. Se dissermos só 'erro', a pessoa envia de novo e cria um duplicado. Por isso pedimos para conferir antes."]
+      ],
+      termos: ["AbortController", "setTimeout", "timeout", "GET vs POST"]
+    }
+  ]
+},
+{
+  id: "matheus",
+  nome: "Matheus Ferreira Antônio",
+  github: "matheusfa08",
+  foco: "Você fez a integração com a API: a função central de requisição, a sessão, os services, o hook de carregamento e o board de ocorrências com filtros.",
+  commits: [
+    {
+      hash: "1529ef0", msg: "feat: cria requisições com fetch e controle de sessão",
+      arquivos: ["src/services/api.ts", "src/services/sessao.ts"],
+      oque: "Cria a função requisicao<T>(), por onde passa toda chamada à API. Ela monta os headers, envia o usuário logado, trata erros e devolve o JSON. O sessao.ts lê, salva e apaga a sessão no localStorage.",
+      codigo: `export async function requisicao<T>(caminho: string, opcoes: RequestInit = {}): Promise<T> {
+  const sessao = lerSessao();
+  const identificacao = sessao ? { "X-Usuario-Id": String(sessao.usuario.id) } : {};
+  const resposta = await fetch(API_URL + caminho, {
+    ...opcoes,
+    headers: { Accept: "application/json", ...identificacao, ...opcoes.headers },
+  });
+  if (!resposta.ok) {
+    throw new ErroApi(mensagens[resposta.status] ?? "Não foi possível concluir a operação.",
+      resposta.status, dados);
+  }
+  return dados as T;
+}`,
+      qa: [
+        ["Por que centralizar o fetch numa função?", "Headers, identificação do usuário, tempo limite e mensagens de erro ficam num lugar só. Cada service só diz o caminho e o método, sem repetir código."],
+        ["O que é o <T>?", "É um genérico. Quem chama diz o tipo esperado, por exemplo requisicao<Aviso>, e o TypeScript sabe o formato do retorno."],
+        ["Para que serve a classe ErroApi?", "Ela estende Error e guarda o status HTTP. Assim as telas tratam cada caso: 401 é senha errada, 409 é duplicado, 422 é pular etapa."],
+        ["Para que servem o objeto mensagens e o X-Usuario-Id?", "mensagens traduz cada código HTTP para português (ex.: 429 = limite de 5 avisos por dia). O X-Usuario-Id diz à API Java quem está fazendo a ação, e é enviado automaticamente se houver sessão."],
+        ["Por que try/catch no sessao.ts?", "O localStorage pode falhar (aba anônima, bloqueio). O try/catch evita que o site quebre; ele só não lembra o login."]
+      ],
+      termos: ["fetch", "async/await", "headers", "genérico <T>", "classe que estende Error", "localStorage", "JSON.parse"]
+    },
+    {
+      hash: "f519e9e", msg: "feat: cria serviços de autenticação e de avisos",
+      arquivos: ["src/services/authService.ts", "src/services/avisoService.ts"],
+      oque: "Funções que chamam cada endpoint: login, cadastro e logout; listar, buscar, criar e confirmar avisos e mudar status.",
+      codigo: `export function registrarAviso(dados) {
+  const corpo = new FormData();
+  corpo.append("categoriaId", String(dados.categoriaId));
+  corpo.append("descricao", dados.descricao);
+  corpo.append("foto", dados.foto);
+  return requisicao<Aviso>("/avisos", { method: "POST", body: corpo });
+}
+
+export function atualizarStatus(id: number, status: StatusAviso) {
+  return requisicao(\`/avisos/\${id}/status\`, {
+    method: "PATCH", body: JSON.stringify({ status }) });
+}`,
+      qa: [
+        ["Por que o novo aviso usa FormData e não JSON?", "Porque tem um arquivo (a foto). JSON só carrega texto; o FormData envia como multipart/form-data, que aceita arquivo."],
+        ["Por que PATCH no status?", "PATCH altera só uma parte do registro (o status). PUT seria para substituir o aviso inteiro."],
+        ["O que faz o paraSessao no authService?", "Converte a resposta da API para o formato Sessao do front. Aceita nomes diferentes (id, idUsuario) e dá erro se não vier um id válido. No login também limpamos o e-mail com trim e toLowerCase."]
+      ],
+      termos: ["GET", "POST", "PATCH", "FormData", "JSON.stringify", "template string"]
+    },
+    {
+      hash: "279134b", msg: "feat: cria serviços de categorias, comunicados e emergência",
+      arquivos: ["categoriaService.ts", "ocorrenciaService.ts", "emergenciaService.ts"],
+      oque: "Services menores. O de emergência tem um plano B: se a API falhar ou vier vazia, usa os números fixos 190, 193 e 192.",
+      codigo: `export const CONTATOS_PADRAO = [
+  { numero: "190", nome: "Polícia" },
+  { numero: "193", nome: "Bombeiros" },
+  { numero: "192", nome: "SAMU" },
+];
+
+export async function listarContatosEmergencia() {
+  try {
+    const contatos = await requisicao("/emergencia/contatos");
+    return Array.isArray(contatos) && contatos.length ? contatos : CONTATOS_PADRAO;
+  } catch {
+    return CONTATOS_PADRAO;
+  }
+}`,
+      qa: [
+        ["Por que existe CONTATOS_PADRAO?", "É um fallback. Número de emergência não pode sumir da tela por causa de API fora do ar, então em qualquer erro mostramos os números fixos."],
+        ["O que faz query({ orgaoId })?", "Monta a query string (?orgaoId=3) só com os valores preenchidos, usando URLSearchParams."]
+      ],
+      termos: ["try/catch", "fallback", "Array.isArray", "URLSearchParams"]
+    },
+    {
+      hash: "0b55060", msg: "feat: cria hook de carregando, erro e sucesso",
+      arquivos: ["src/hooks/useRequisicao.ts"],
+      oque: "Um hook personalizado que toda página usa para buscar dados. Ele controla os três estados (carregando, erro, sucesso) e permite recarregar.",
+      codigo: `export function useRequisicao<T>(buscar: () => Promise<T>, dependencias: unknown[] = []) {
+  const [estado, setEstado] = useState<EstadoRequisicao<T>>({ tipo: "carregando" });
+  const [versao, setVersao] = useState(0);
+  const executar = useCallback(buscar, dependencias);
+
+  useEffect(() => {
+    let ativo = true;
+    setEstado({ tipo: "carregando" });
+    executar()
+      .then((dados) => ativo && setEstado({ tipo: "sucesso", dados }))
+      .catch((erro) => ativo && setEstado({ tipo: "erro", mensagem: mensagemDe(erro) }));
+    return () => { ativo = false; };
+  }, [executar, versao]);
+
+  const recarregar = useCallback(() => setVersao((v) => v + 1), []);
+  return { estado, setEstado, recarregar };
+}`,
+      qa: [
+        ["O que é um hook personalizado?", "É uma função que começa com 'use' e usa outros hooks dentro. Junta lógica repetida: sem ele, cada página teria seu próprio useState e useEffect para carregar dados."],
+        ["Para que serve a variável ativo?", "Se o usuário sair da página antes da resposta chegar, o cleanup do useEffect põe ativo = false e a resposta é ignorada. Evita atualizar uma tela que já sumiu."],
+        ["Como funciona o recarregar?", "Ele soma 1 em versao. Como versao está nas dependências do useEffect, a busca roda de novo. É usado no botão 'Tentar novamente'."],
+        ["Por que o useCallback?", "Ele mantém a mesma função entre renderizações e só cria outra quando as dependências mudam, como um filtro. Assim o useEffect não roda em loop."]
+      ],
+      termos: ["custom hook", "useState", "useEffect", "useCallback", "cleanup", "Promise .then/.catch"]
+    },
+    {
+      hash: "5a2a794", msg: "feat: cria board de ocorrências com filtros e confirmação",
+      arquivos: ["src/pages/Avisos.tsx", "BotaoConfirmar.tsx", "CartaoAviso.tsx", "Selos.tsx"],
+      oque: "A página /avisos lista os avisos com filtros por categoria, status, bairro e ordem. Os filtros ficam na URL. Também cria o cartão do aviso, o selo de status e o botão 'Eu também vi'.",
+      codigo: `const [params, setParams] = useSearchParams();
+const filtros = {
+  categoriaId: params.get("categoriaId") ? Number(params.get("categoriaId")) : undefined,
+  status: params.get("status") || undefined,
+  ordem: params.get("ordem") || "recentes",
+};
+const { estado, recarregar } = useRequisicao(() => listarAvisos(filtros), [params.toString()]);
+
+function alterar(chave: string, valor: string) {
+  const novos = new URLSearchParams(params);
+  if (valor) novos.set(chave, valor); else novos.delete(chave);
+  setParams(novos, { replace: true });
+}`,
+      qa: [
+        ["Por que os filtros ficam na URL?", "Dá para compartilhar o link já filtrado, e o voltar do navegador funciona. useSearchParams lê e altera a query string."],
+        ["Como a lista recarrega quando o filtro muda?", "params.toString() está nas dependências do useRequisicao. Mudou a URL, a busca roda de novo."],
+        ["Como o 'Eu também vi' trata erros?", "Sem login, vira um link para /entrar. Com login, faz POST. Se a API responder 403, não pode confirmar o próprio aviso; 409, já confirmou. Com 3 confirmações o aviso ganha destaque."],
+        ["Para que serve a prop acoes no CartaoAviso?", "É um espaço (ReactNode) para colocar botões extras. O Painel do órgão usa para o botão de avançar status, sem duplicar o cartão."]
+      ],
+      termos: ["useSearchParams", "URLSearchParams", ".map com key", "props", "ReactNode", "renderização condicional"]
+    }
+  ]
+},
+{
+  id: "sophia",
+  nome: "Sophia Silveira dos Santos",
+  github: "SophiaS4nts",
+  foco: "Você fez a identidade visual e as páginas institucionais: tema e cores com Tailwind, barra de emergência, topo das páginas, Home, Como funciona, Sobre, FAQ e Integrantes.",
+  commits: [
+    {
+      hash: "6a1c14b", msg: "style: define tema, cores e fontes com Tailwind",
+      arquivos: ["src/index.css"],
+      oque: "Define as cores como variáveis CSS, com um conjunto para o modo claro e outro para o escuro, e transforma essas variáveis em classes do Tailwind (bg-fundo, text-laranja…).",
+      codigo: `@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root { --fundo: #f6f4f0; --tinta: #1a1b20; --laranja: #e96b3c; }
+:root[data-theme="dark"] { --fundo: #141519; --tinta: #f3f1ec; }
+
+@theme inline {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --color-fundo: var(--fundo);
+  --color-laranja: var(--laranja);
+}`,
+      qa: [
+        ["Como o modo escuro funciona?", "As cores são variáveis CSS. Quando o <html> recebe data-theme=\"dark\", as variáveis mudam de valor e o site inteiro troca de cor sem mudar nenhum componente."],
+        ["O que o @theme inline faz?", "Registra as variáveis no Tailwind. --color-fundo vira as classes bg-fundo e text-fundo, que usamos nos componentes."],
+        ["E o @custom-variant dark?", "Faz o prefixo dark: do Tailwind funcionar pelo data-theme (o botão do site), e não só pela preferência do sistema."],
+        ["Por que o :focus-visible?", "Acessibilidade: quem navega pelo teclado vê um contorno laranja no elemento em foco."]
+      ],
+      termos: ["Tailwind CSS 4", "variáveis CSS", "data-theme", "@theme", "acessibilidade"]
+    },
+    {
+      hash: "55b4adf", msg: "feat: adiciona faixa de emergência, topo das páginas e título por página",
+      arquivos: ["BarraEmergencia.tsx", "TopoPagina.tsx", "hooks/useDocumentTitle.ts"],
+      oque: "A faixa preta no topo com os números de emergência, o cabeçalho padrão das páginas (título e descrição) e um hook que muda o título da aba do navegador.",
+      codigo: `export function useDocumentTitle(titulo: string) {
+  useEffect(() => {
+    document.title = titulo ? \`\${titulo} · Acesso Já\` : "Acesso Já";
+  }, [titulo]);
+}
+
+// BarraEmergencia
+const [contatos, setContatos] = useState(CONTATOS_PADRAO);
+useEffect(() => { listarContatosEmergencia().then(setContatos); }, []);`,
+      qa: [
+        ["O que faz o useDocumentTitle?", "É um hook personalizado. Cada página chama useDocumentTitle(\"FAQ\") e a aba mostra \"FAQ · Acesso Já\". O useEffect roda de novo só quando o título muda."],
+        ["Por que a barra começa com CONTATOS_PADRAO?", "Os números aparecem na hora, sem esperar a API. O useEffect com [] busca uma vez ao abrir e troca se a API devolver outra lista."],
+        ["Como o TopoPagina é reaproveitado?", "Recebe titulo, descricao e rotulo por props, e children para um botão opcional (ex.: 'Novo aviso'). Toda página usa o mesmo componente, então o visual fica igual."]
+      ],
+      termos: ["props", "children", "useEffect com []", "hook personalizado", "tel:"]
+    },
+    {
+      hash: "907dc28", msg: "feat: cria página inicial e página Como funciona",
+      arquivos: ["src/pages/Home.tsx", "src/pages/ComoFunciona.tsx", "src/components/Numeros.tsx"],
+      oque: "A Home mostra atalhos, os números do sistema e os 4 avisos mais confirmados vindos da API. Como funciona explica as 4 etapas do status de forma interativa.",
+      codigo: `function MaisConfirmados() {
+  const { estado, recarregar } = useRequisicao(() => listarAvisos({ ordem: "confirmacoes" }));
+  if (estado.tipo === "carregando") return <Carregando />;
+  if (estado.tipo === "erro") return <ErroTela mensagem={estado.mensagem} aoTentar={recarregar} />;
+  const avisos = estado.dados.itens.slice(0, 4);
+  if (!avisos.length) return <Vazio titulo="Nenhum aviso no board ainda" />;
+  return avisos.map((a) => <CartaoAviso key={a.id} aviso={a} />);
+}`,
+      qa: [
+        ["Como a Home trata os estados da API?", "Com retornos antecipados: se está carregando mostra o spinner, se deu erro mostra a mensagem e o botão de tentar de novo, se veio vazio mostra um convite para fazer o primeiro aviso. Só no fim mostra os cartões."],
+        ["Para que serve o key no .map?", "O React usa a key para saber qual item é qual quando a lista muda. Usamos o id do aviso, que é único."],
+        ["Como funciona a página Como funciona?", "Um useState guarda a etapa escolhida (começa em NAO_RECEBIDA). Clicar numa etapa troca o estado e a trilha e a descrição mudam."],
+        ["O que o Numeros faz?", "Busca as estatísticas (total, em aberto, resolvidos) e, se não vier sucesso, retorna null, ou seja, não mostra nada."]
+      ],
+      termos: ["useRequisicao", "renderização condicional", ".map", "key", ".slice", "useState"]
+    },
+    {
+      hash: "be5263b", msg: "feat: cria páginas Sobre e FAQ",
+      arquivos: ["src/pages/Faq.tsx", "src/data/faq.ts", "src/pages/Sobre.tsx"],
+      oque: "A FAQ é um acordeão: só uma pergunta aberta por vez. As perguntas ficam num arquivo de dados separado. A página Sobre apresenta o problema, as proteções e os ODS.",
+      codigo: `const [aberta, setAberta] = useState<number | null>(0);
+
+{perguntasFaq.map((item, indice) => {
+  const estaAberta = aberta === indice;
+  return (
+    <button aria-expanded={estaAberta}
+      onClick={() => setAberta(estaAberta ? null : indice)}>
+      {item.pergunta}
+    </button>
+    <div hidden={!estaAberta}>{item.resposta}</div>
+  );
+})}`,
+      qa: [
+        ["Como o acordeão funciona?", "O estado guarda o índice da pergunta aberta (começa na 0). Ao clicar, se ela já está aberta vira null (fecha); senão, vira o índice dela. A resposta usa hidden quando não está aberta."],
+        ["Por que as perguntas ficam em data/faq.ts?", "Separa o conteúdo do componente. Para mudar uma pergunta não é preciso mexer no JSX."],
+        ["Para que serve aria-expanded?", "Acessibilidade: o leitor de tela anuncia se a pergunta está aberta ou fechada."]
+      ],
+      termos: ["useState", "acordeão", "operador ternário", "aria-expanded", "separar dados"]
+    },
+    {
+      hash: "e81253e", msg: "feat: cria páginas de integrantes com rota dinâmica",
+      arquivos: ["src/pages/Integrantes.tsx", "src/pages/IntegranteDetalhe.tsx", "src/data/integrantes.ts", "assets/integrantes/*.jpg"],
+      oque: "A lista da equipe e a página de cada integrante em /integrantes/:id. A página de detalhe lê o id da URL e procura a pessoa no array.",
+      codigo: `export default function IntegranteDetalhe() {
+  const { id } = useParams<{ id: string }>();
+  const integrante = integrantes.find((i) => i.id === id);
+
+  if (!integrante) {
+    return <Vazio titulo="Integrante não encontrado" />;
+  }
+  return <h1>{integrante.nome}</h1>;
+}
+
+// Integrantes.tsx
+<Link to={\`/integrantes/\${i.id}\`}>…</Link>`,
+      qa: [
+        ["O que é uma rota dinâmica?", "É uma rota com parâmetro, /integrantes/:id. O mesmo componente mostra qualquer integrante: o useParams pega o id da URL e o .find procura no array."],
+        ["E se o id não existir?", "O .find devolve undefined e mostramos 'Integrante não encontrado' com um botão para voltar à equipe."],
+        ["Por que target=\"_blank\" rel=\"noreferrer\" nos links?", "Abre GitHub e LinkedIn em outra aba. O rel evita que a página aberta tenha acesso à nossa (segurança)."],
+        ["Por que as fotos são importadas?", "Com import, o Vite inclui a imagem no build com um nome otimizado. Se o arquivo faltar, o build avisa."]
+      ],
+      termos: ["useParams", "rota dinâmica", ".find", "Link", "import de imagem"]
+    }
+  ]
+},
+{
+  id: "renato-tenorio",
+  nome: "Renato da Silva Tenorio",
+  github: "EUGP2",
+  foco: "Você fez as peças de formulário e interface: funções de formatação, botões, ícones, estados de tela, campos acessíveis, login, cadastro, contato e o formulário de novo aviso.",
+  commits: [
+    {
+      hash: "20c6f2b", msg: "feat: adiciona formatação de status, datas e categorias",
+      arquivos: ["src/utils/formatar.ts"],
+      oque: "Funções auxiliares usadas no app inteiro: a ordem dos status, os nomes em português, a regra de qual é a próxima etapa, o 'há 5 min', o ícone da categoria e o regex de e-mail.",
+      codigo: `export const ORDEM_STATUS: StatusAviso[] = ["NAO_RECEBIDA", "RECEBIDA", "RESOLVENDO", "RESOLVIDA"];
+
+export const ROTULO_STATUS: Record<StatusAviso, string> = {
+  NAO_RECEBIDA: "Não recebida", RECEBIDA: "Recebida",
+  RESOLVENDO: "Resolvendo", RESOLVIDA: "Resolvida",
+};
+
+export function proximoStatus(atual: StatusAviso): StatusAviso | null {
+  const i = ORDEM_STATUS.indexOf(atual);
+  return i >= 0 && i < ORDEM_STATUS.length - 1 ? ORDEM_STATUS[i + 1] : null;
+}`,
+      qa: [
+        ["Como o proximoStatus impede pular etapa?", "Ele acha a posição do status atual no array e devolve só o da posição seguinte. Se já estiver em Resolvida (último), devolve null e o botão some."],
+        ["O que é Record<StatusAviso, string>?", "Um objeto cujas chaves são obrigatoriamente os 4 status. Se faltar um, o TypeScript acusa erro."],
+        ["Como funciona o haQuantoTempo?", "Calcula os minutos desde a data. Menos de 60 vira 'há X min', menos de 1440 (um dia) vira horas, senão dias."],
+        ["Para que serve o normalizar?", "Tira acentos e deixa minúsculo, para 'Delito' e 'delito' acharem o mesmo ícone."]
+      ],
+      termos: ["array", "indexOf", "Record", "operador ternário", "regex", "Date"]
+    },
+    {
+      hash: "9e64de6", msg: "feat: cria botões, ícones e estados de tela",
+      arquivos: ["Botao.tsx", "EstadoTela.tsx", "Icone.tsx"],
+      oque: "Componentes reutilizáveis: o botão com variantes, tamanhos e estado 'carregando'; os ícones em SVG; e as telas de carregando, erro, vazio e mensagem.",
+      codigo: `interface BotaoProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variante?: Variante; tamanho?: Tamanho; carregando?: boolean;
+}
+
+export function Botao({ variante = "primario", tamanho = "md", carregando = false,
+  children, disabled, type = "button", ...resto }: BotaoProps) {
+  return (
+    <button type={type} className={classesBotao(variante, tamanho)}
+      disabled={disabled || carregando} aria-busy={carregando || undefined} {...resto}>
+      {carregando && <span className="animate-spin …" />}
+      {children}
+    </button>
+  );
+}`,
+      qa: [
+        ["Por que o Botao estende ButtonHTMLAttributes?", "Assim ele aceita qualquer atributo de botão normal (onClick, type, title). O ...resto repassa tudo para o <button>."],
+        ["Por que desabilitar quando está carregando?", "Para o usuário não clicar duas vezes e enviar o formulário em dobro. O spinner mostra que algo está acontecendo."],
+        ["Para que serve o classesBotao?", "Monta as classes do Tailwind conforme variante e tamanho. O BotaoLink usa a mesma função, então link e botão ficam iguais."],
+        ["Como funcionam os ícones?", "Um objeto guarda o desenho SVG de cada ícone. NomeIcone = keyof typeof caminhos, então só aceita nomes que existem. stroke=\"currentColor\" faz o ícone usar a cor do texto."],
+        ["E o EstadoTela?", "Carregando tem role=\"status\" e ErroTela tem role=\"alert\", para o leitor de tela anunciar. ErroTela recebe aoTentar opcional para o botão 'Tentar novamente'."]
+      ],
+      termos: ["props com valor padrão", "rest/spread ...", "extends", "keyof typeof", "SVG", "role/aria"]
+    },
+    {
+      hash: "4bcf6ef", msg: "feat: cria campos de formulário e de senha acessíveis",
+      arquivos: ["CampoFormulario.tsx", "CampoSenha.tsx"],
+      oque: "CampoFormulario põe rótulo, dica e erro em volta de qualquer input. CampoSenha é o campo com o botão de olho para mostrar ou esconder a senha.",
+      codigo: `export const CampoSenha = forwardRef<HTMLInputElement, CampoSenhaProps>(
+  function CampoSenha({ erro, className = "", ...resto }, ref) {
+    const [visivel, setVisivel] = useState(false);
+    return (
+      <div className="relative">
+        <input ref={ref} type={visivel ? "text" : "password"} {...resto} />
+        <button type="button" onClick={() => setVisivel((v) => !v)}
+          aria-label={visivel ? "Esconder senha" : "Mostrar senha"} aria-pressed={visivel}>
+          <Icone nome={visivel ? "olhoFechado" : "olho"} />
+        </button>
+      </div>
+    );
+  });`,
+      qa: [
+        ["Como o olho mostra a senha?", "Um useState 'visivel' troca o type do input entre password e text. O ícone e o aria-label também mudam."],
+        ["Por que forwardRef?", "O react-hook-form precisa de uma ref no <input> para ler o valor. Como o input está dentro do nosso componente, o forwardRef repassa a ref para ele."],
+        ["Por que o botão tem type=\"button\"?", "Dentro de um form, o padrão é submit. Sem isso, clicar no olho enviaria o formulário."],
+        ["O que o ariaCampo faz?", "Devolve id, aria-invalid e aria-describedby. Liga o campo à mensagem de erro, e o leitor de tela lê o erro junto com o campo."]
+      ],
+      termos: ["forwardRef", "ref", "useState", "label htmlFor", "aria-invalid", "aria-describedby"]
+    },
+    {
+      hash: "5afd228", msg: "feat: cria login, cadastro e contato com validação",
+      arquivos: ["Entrar.tsx", "Cadastro.tsx", "Contato.tsx", "hooks/useVoltarPara.ts"],
+      oque: "Os formulários de login, cadastro e contato com react-hook-form. Validam antes de enviar, mostram erros da API e, depois do login, voltam para a página de origem.",
+      codigo: `const { register, handleSubmit, getValues, formState: { errors, isSubmitting } } =
+  useForm<CadastroForm>({ mode: "onTouched" });
+
+<input {...register("email", {
+  required: "Digite seu e-mail.",
+  pattern: { value: REGEX_EMAIL, message: "Digite um e-mail válido." },
+})} />
+
+{...register("confirmarSenha", {
+  validate: (v) => v === getValues("senha") || "As senhas não são iguais.",
+})}`,
+      qa: [
+        ["Como funciona o react-hook-form?", "register liga o campo ao formulário com as regras (required, pattern, minLength). handleSubmit só chama nossa função se tudo estiver válido. errors traz a mensagem de cada campo e isSubmitting diz se está enviando."],
+        ["O que significa mode: \"onTouched\"?", "O erro aparece quando a pessoa sai do campo, e não a cada letra digitada."],
+        ["Como confere se as senhas são iguais?", "Com validate: compara o valor com getValues(\"senha\"). Se for diferente, devolve a mensagem de erro."],
+        ["Como trata o erro da API?", "No catch: 401 no login vira 'E-mail ou senha incorretos' e 409 no cadastro vira 'Este e-mail já tem conta'."],
+        ["O que faz o useVoltarPara?", "Lê o voltarPara que a rota protegida guardou no state. Só aceita caminho que começa com '/', para não mandar a pessoa para um site externo."],
+        ["O Contato chama a API?", "Não. O envio é simulado com setTimeout, porque a API não tem esse endpoint. O formulário valida e mostra a mensagem de sucesso."]
+      ],
+      termos: ["react-hook-form", "useForm", "register", "handleSubmit", "validate", "useNavigate", "Navigate"]
+    },
+    {
+      hash: "8a2b4d5", msg: "feat: cria formulário de novo aviso com foto",
+      arquivos: ["src/pages/NovoAviso.tsx"],
+      oque: "O formulário principal: categoria, descrição, local, bairro e foto, com pré-visualização. Tem a regra de emergência: delito acontecendo agora não pode virar aviso.",
+      codigo: `const categoriaId = watch("categoriaId");
+const acontecendoAgora = watch("acontecendoAgora");
+const escolhida = categorias.dados.find((c) => String(c.id) === categoriaId);
+const ehDelito = perguntaAcontecendoAgora(escolhida);
+const emergencia = ehDelito && acontecendoAgora === "sim";
+
+useEffect(() => {
+  const arquivo = foto?.[0];
+  if (!arquivo) { setPrevia(null); return; }
+  const url = URL.createObjectURL(arquivo);
+  setPrevia(url);
+  return () => URL.revokeObjectURL(url);
+}, [foto]);
+
+<Botao type="submit" disabled={emergencia}>Publicar aviso</Botao>`,
+      qa: [
+        ["Como funciona a regra de emergência?", "watch acompanha a categoria e a resposta 'está acontecendo agora?'. Se for delito e a resposta for sim, emergencia fica true: o botão é desativado e aparecem 190 e 193."],
+        ["Como aparece a prévia da foto?", "createObjectURL cria um endereço temporário para o arquivo escolhido e ele vai no <img>. O return do useEffect libera esse endereço quando a foto muda."],
+        ["Como a foto é validada?", "Com validate no register: obrigatória, precisa ser imagem e ter até 20 MB. Antes de enviar, a foto ainda é reduzida (reduzirFoto)."],
+        ["E se o aviso já existir?", "A API responde 409. Mostramos 'Este aviso já foi registrado há pouco' com um link para o aviso que já existe, em vez de criar duplicado."],
+        ["Para que serve o contador 0/300?", "watch(\"descricao\") lê o texto em tempo real e mostra quantos caracteres faltam. Fica laranja perto do limite."]
+      ],
+      termos: ["watch", "useEffect", "createObjectURL", "validate", "FormData", "erro 409"]
+    }
+  ]
+},
+{
+  id: "renato-ruiz",
+  nome: "Renato Ruiz Ferreira Fonseca Scolamieri",
+  github: "Renato Ruiz",
+  foco: "Você fez as telas do fluxo do aviso depois de criado (detalhe com linha do tempo, painel do órgão, comunicados oficiais) e a documentação (logo, prints e README).",
+  commits: [
+    {
+      hash: "24b4278", msg: "feat: cria detalhe do aviso com linha do tempo",
+      arquivos: ["src/pages/AvisoDetalhe.tsx"],
+      oque: "A página /avisos/:id. Lê o id da URL, busca o aviso e as categorias ao mesmo tempo e mostra foto, dados, o botão 'Eu também vi' e a linha do tempo das 4 etapas.",
+      codigo: `const { id } = useParams<{ id: string }>();
+const idNumero = Number(id);
+const valido = Number.isInteger(idNumero) && idNumero > 0;
+
+async function carregar(id: number) {
+  const [detalhe, categorias] = await Promise.all([
+    buscarAviso(id), listarCategorias().catch(() => [])]);
+  …
+}
+
+const etapaAtual = ORDEM_STATUS.indexOf(aviso.status);
+{ORDEM_STATUS.map((s, i) => {
+  const feita = i <= etapaAtual;
+  return <li key={s}>{feita ? "✓" : i + 1} {ROTULO_STATUS[s]}</li>;
+})}`,
+      qa: [
+        ["Por que validar o id?", "Se alguém digitar /avisos/abc, Number vira NaN. Checamos se é inteiro e maior que zero antes de chamar a API; se não for, mostramos 'endereço inválido'."],
+        ["Para que serve o Promise.all?", "Faz as duas buscas ao mesmo tempo em vez de uma depois da outra, então carrega mais rápido. A das categorias tem .catch: se falhar, a página abre mesmo assim, só sem o nome do órgão."],
+        ["Como a linha do tempo é montada?", "Percorre as 4 etapas com .map. Pega a posição do status atual; toda etapa com índice menor ou igual está feita (✓ e laranja), as outras mostram 'Aguardando'. Se estiver Resolvida, fica verde."],
+        ["E se a foto não carregar?", "O onError da <img> muda fotoFalhou para true e a imagem some, em vez de mostrar um ícone quebrado."]
+      ],
+      termos: ["useParams", "Promise.all", "async/await", ".map", "indexOf", "retorno antecipado", "onError"]
+    },
+    {
+      hash: "61f789f", msg: "feat: cria painel do órgão com atualização de status",
+      arquivos: ["src/pages/PainelOrgao.tsx"],
+      oque: "A tela /orgao, onde o servidor público avança o status dos avisos, uma etapa por vez, com PATCH na API. A lista atualiza sem recarregar.",
+      codigo: `async function avancar(aviso: Aviso) {
+  const novo = proximoStatus(aviso.status);
+  if (!novo) return;
+  setSalvando(aviso.id);
+  try {
+    const atualizado = await atualizarStatus(aviso.id, novo);
+    setEstado({ tipo: "sucesso", dados: { ...estado.dados,
+      itens: estado.dados.itens.map((a) =>
+        a.id === aviso.id ? { ...a, status: atualizado?.aviso?.status ?? novo } : a) } });
+  } catch (erro) {
+    const status = erro instanceof ErroApi ? erro.status : 0;
+    const mensagem = status === 422 ? "Não dá para pular etapas."
+      : status === 403 ? "Este perfil não é do órgão responsável." : mensagemDe(erro);
+  } finally {
+    setSalvando(null);
+  }
+}`,
+      qa: [
+        ["Como o painel garante que não pula etapa?", "O front só oferece a próxima etapa (proximoStatus). E se a API recusar com 422, mostramos 'Não dá para pular etapas'. A regra fica nos dois lados."],
+        ["Como a lista atualiza sem recarregar?", "Depois do PATCH, usamos .map para criar uma lista nova trocando só o aviso alterado ({ ...a, status }). Não alteramos o objeto original, criamos cópias (imutabilidade), e o React redesenha."],
+        ["Para que serve o estado salvando?", "Guarda o id do aviso sendo salvo. Esse botão mostra o spinner e todos ficam desativados até terminar, evitando dois cliques."],
+        ["Quem pode usar o painel?", "A rota é protegida (precisa login). O botão só aparece se ehServidor (perfil SERVIDOR). Cidadão vê um aviso explicando que só acompanha."],
+        ["Por que finally?", "Ele roda com sucesso ou com erro, então o botão sempre sai do estado 'salvando'."]
+      ],
+      termos: ["PATCH", "try/catch/finally", "spread ...", "imutabilidade", ".map", "instanceof", "useAuth"]
+    },
+    {
+      hash: "63e8504", msg: "feat: cria página de comunicados oficiais",
+      arquivos: ["src/pages/Ocorrencias.tsx"],
+      oque: "Lista os comunicados publicados pelos órgãos (GET) e, para servidor de órgão, mostra um formulário para publicar um novo (POST).",
+      codigo: `const { estado, recarregar } = useRequisicao(() => listarOcorrencias());
+const { logado, ehServidor } = useAuth();
+
+async function publicar(dados: NovaOcorrenciaForm) {
+  try {
+    await publicarOcorrencia({ titulo: dados.titulo.trim(), descricao: dados.descricao.trim() });
+    setFeedback({ tipo: "sucesso", mensagem: "Comunicado publicado…" });
+    reset();
+    recarregar();
+  } catch (erro) {
+    setFeedback({ tipo: "erro", mensagem: mensagemDe(erro) });
+  }
+}
+
+{!ehServidor ? <aside>É de um órgão público?</aside> : <form onSubmit={handleSubmit(publicar)}>…</form>}`,
+      qa: [
+        ["O que acontece depois de publicar?", "Mostra a mensagem de sucesso, reset() limpa o formulário e recarregar() busca a lista de novo, já com o comunicado novo."],
+        ["Por que o formulário só aparece para servidor?", "Só órgão público publica comunicado oficial. Usamos ehServidor do AuthContext num ternário: cidadão vê uma explicação, servidor vê o formulário."],
+        ["Para que o trim()?", "Tira espaços no começo e no fim antes de enviar, para não salvar texto com espaços sobrando."],
+        ["Quais validações tem?", "Título obrigatório, de 5 a 100 caracteres; descrição obrigatória, de 10 a 300, feitas com register do react-hook-form."]
+      ],
+      termos: ["GET e POST", "useRequisicao", "react-hook-form", "reset", "operador ternário", "perfil do usuário"]
+    },
+    {
+      hash: "9a2075f", msg: "docs: adiciona logo e contrato da API",
+      arquivos: ["docs/marca/*.svg", "docs/prints/*.png"],
+      oque: "Adiciona os logos (versão clara e escura, em SVG) e os prints das telas usados no README.",
+      codigo: `docs/
+  marca/  icone.svg · logo-claro.svg · logo-escuro.svg
+  prints/ home-claro.png · ocorrencias-escuro.png · menu-celular.png …`,
+      qa: [
+        ["Por que duas versões do logo?", "O README do GitHub pode aparecer em fundo claro ou escuro. Com as duas versões o logo fica legível nos dois."],
+        ["Por que SVG?", "É vetorial: fica nítido em qualquer tamanho e o arquivo é leve."],
+        ["O contrato da API está aqui?", "Neste repositório, os endpoints ficam documentados na seção 'Integração com a API Java' do README (método, caminho e tela que usa). Confira o README antes da sabatina."]
+      ],
+      termos: ["SVG", "documentação", "endpoint"]
+    },
+    {
+      hash: "d6c5661", msg: "docs: adiciona README do projeto",
+      arquivos: ["README.md"],
+      oque: "O README explica o projeto: sobre, funcionalidades, como funciona, telas, tecnologias, estrutura de pastas, rotas, tabela de endpoints da API, como executar, links e equipe.",
+      codigo: `## 🔌 Integração com a API Java
+| Método | Endpoint                      | Onde é usado      |
+| GET    | /avisos                       | Ocorrências       |
+| POST   | /avisos                       | Novo aviso        |
+| PATCH  | /avisos/{id}/status           | Painel do órgão   |
+
+## ▶️ Como executar
+npm install
+npm run dev`,
+      qa: [
+        ["Para que serve o README?", "É a primeira coisa que aparece no GitHub. Explica o que é o projeto, como rodar e quem fez, para o professor ou outra pessoa entender sem perguntar."],
+        ["Como rodar o projeto?", "npm install para baixar as dependências, depois npm run dev. O Vite abre o site em localhost e o proxy liga com a API no Render."],
+        ["O que tem na tabela de endpoints?", "O método HTTP, o caminho na API Java e qual tela usa cada um. Serviu de acordo entre o front e o back."]
+      ],
+      termos: ["Markdown", "README", "npm install", "npm run dev", "endpoint"]
+    }
+  ]
+}
+];
+
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function renderPessoa(p) {
+  const commits = p.commits.map((c) => `
+    <article class="commit">
+      <div class="commit-cab">
+        <span class="hash">${c.hash}</span>
+        <h3>${esc(c.msg)}</h3>
+        <div class="arquivos">${c.arquivos.map((a) => `<code>${esc(a)}</code>`).join("")}</div>
+      </div>
+      <div class="bloco"><p class="rotulo">O que foi feito</p><p>${esc(c.oque)}</p></div>
+      <div class="bloco"><p class="rotulo">Trecho para apontar</p><pre><code>${esc(c.codigo)}</code></pre></div>
+      <div class="bloco"><p class="rotulo">Perguntas prováveis</p>
+        <div class="qa">${c.qa.map(([q, r]) => `<p class="p">${esc(q)}</p><p class="r">${esc(r)}</p>`).join("")}</div>
+      </div>
+      <div class="bloco"><p class="rotulo">Palavras para usar</p><div class="termos">${c.termos.map((t) => `<span>${esc(t)}</span>`).join("")}</div></div>
+    </article>`).join("");
+  return `
+    <section role="tabpanel" aria-labelledby="aba-${p.id}" class="wrap" style="gap:18px">
+      <div class="pessoa-topo">
+        <h2>${esc(p.nome)}</h2>
+        <p class="meta">GitHub: ${esc(p.github)} · ${p.commits.length} commits</p>
+        <p class="foco">${esc(p.foco)}</p>
+      </div>
+      <div class="commits">${commits}</div>
+      <div class="dica-final"><p><b>Antes de sair de casa:</b> abra cada arquivo acima no VS Code e leia o trecho em voz alta, explicando linha por linha. Fazer isso uma vez com cada commit já prepara para qualquer pergunta.</p></div>
+    </section>`;
+}
+
+const abas = document.getElementById("abas");
+const conteudo = document.getElementById("conteudo");
+abas.innerHTML = pessoas.map((p) => `<button class="aba" role="tab" id="aba-${p.id}" data-id="${p.id}" aria-selected="false">${esc(p.nome.split(" ")[0] + (p.id.startsWith("renato") ? " " + (p.id === "renato-ruiz" ? "Ruiz" : "Tenorio") : ""))}</button>`).join("");
+
+function mostrar(id, rolar) {
+  const p = pessoas.find((x) => x.id === id) || pessoas[0];
+  conteudo.innerHTML = renderPessoa(p);
+  abas.querySelectorAll(".aba").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === p.id)));
+  if (rolar) abas.scrollIntoView({ block: "start" });
+}
+abas.addEventListener("click", (e) => {
+  const b = e.target.closest(".aba");
+  if (!b) return;
+  if (location.hash !== "#" + b.dataset.id) location.hash = b.dataset.id;
+  else mostrar(b.dataset.id, true);
+});
+window.addEventListener("hashchange", () => mostrar(location.hash.slice(1), true));
+mostrar(location.hash.slice(1), false);
+</script>
